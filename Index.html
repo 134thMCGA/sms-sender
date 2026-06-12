@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Universal Multi-Device Time Off System</title>
+    <style>
+        :root {
+            --primary-color: #2b6cb0;
+            --secondary-color: #edf2f7;
+            --border-color: #cbd5e0;
+            --text-color: #2d3748;
+            --success-color: #48bb78;
+        }
+        body {
+            font-family: '-apple-system', BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f7fafc;
+            color: var(--text-color);
+            padding: 15px;
+            margin: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+        .form-container, .success-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        .success-container {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+            border: 2px solid var(--success-color);
+        }
+        h2 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-top: 5px;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+        .success-title {
+            color: var(--success-color);
+            font-size: 1.6rem;
+            margin-top: 10px;
+            margin-bottom: 10px;
+        }
+        h3 {
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 6px;
+            font-size: 1.1rem;
+            margin-top: 25px;
+        }
+        .form-group { margin-bottom: 15px; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        label { display: block; font-weight: 600; margin-bottom: 5px; font-size: 0.9rem; }
+       
+        input[type="text"], input[type="tel"], input[type="email"], input[type="date"], textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 1rem;
+            background-color: #fff;
+            -webkit-appearance: none;
+        }
+       
+        .supervisor-card {
+            background: var(--secondary-color);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid var(--border-color);
+            margin-bottom: 15px;
+            opacity: 0.35;
+            pointer-events: none;
+            display: none;
+        }
+        .final-decision-card {
+            background: #f0f4f8;
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px dashed var(--border-color);
+            margin-top: 20px;
+            opacity: 0.35;
+            pointer-events: none;
+            display: none;
+        }
+       
+        .active-role {
+            border-left-color: var(--primary-color) !important;
+            opacity: 1 !important;
+            pointer-events: auto !important;
+            background: #fff !important;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            display: block !important;
+        }
+        .active-final {
+            border-color: #63b3ed !important;
+            opacity: 1 !important;
+            pointer-events: auto !important;
+            background: #ebf8ff !important;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            display: block !important;
+        }
+       
+        .radio-group { display: flex; gap: 20px; margin: 12px 0; }
+        .radio-group label {
+            font-weight: normal;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        .radio-group input[type="radio"] { width: 22px; height: 22px; cursor: pointer; }
+       
+        .submit-btn, .action-btn {
+            display: block;
+            width: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 14px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            -webkit-appearance: none;
+            transition: background-color 0.2s;
+            text-align: center;
+            text-decoration: none;
+            box-sizing: border-box;
+        }
+        .submit-btn:hover, .action-btn:hover { background-color: #235a91; }
+       
+        .action-btn-secondary {
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+        }
+        .action-btn-secondary:hover { background-color: #cbd5e0; }
+ 
+        .role-indicator {
+            background: #e2e8f0;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            text-align: center;
+            color: var(--primary-color);
+            font-size: 0.95rem;
+        }
+       
+        .verification-badge {
+            width: 80px;
+            height: 80px;
+            background-color: #c6f6d5;
+            color: var(--success-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin: 0 auto 20px auto;
+        }
+ 
+        .receipt-details {
+            background-color: #f7fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: left;
+            margin: 20px 0;
+            font-size: 0.95rem;
+        }
+        .receipt-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--secondary-color);
+        }
+        .receipt-row:last-child { border-bottom: none; }
+        .receipt-label { font-weight: bold; color: #4a5568; }
+ 
+        .history-log {
+            background: #edf2f7;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 0.85rem;
+        }
+ 
+        @media (max-width: 480px) { .grid-2 { grid-template-columns: 1fr; gap: 0; } }
+    </style>
+</head>
+<body>
+ 
+<div class="form-container" id="formInterface">
+    <h2>Time Off Tracking Form</h2>
+    <div id="roleIndicator" class="role-indicator">Current Mode: Employee Request Entry</div>
+   
+    <div id="historyLog" class="history-log" style="display:none;">
+        <strong>📋 Current Approval History:</strong>
+        <div id="historyDetails" style="margin-top: 5px;"></div>
+    </div>
+ 
+    <form id="timeOffForm">
+        <div id="employeeSection">
+            <div class="grid-2">
+                <div class="form-group">
+                    <label for="employeeName">Employee Name</label>
+                    <input type="text" id="employeeName" required placeholder="e.g. Jane Doe">
+                </div>
+                <div class="form-group">
+                    <label for="employeeId">Employee ID</label>
+                    <input type="text" id="employeeId" required placeholder="e.g. 10042">
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label for="startDate">Leave Start Date</label>
+                    <input type="date" id="startDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="endDate">Leave End Date</label>
+                    <input type="date" id="endDate" required>
+                </div>
+            </div>
+           
+            <div class="form-group">
+                <label id="destinationLabel" for="nextReviewerDest">Next Reviewer's Contact Destination</label>
+                <input type="text" id="nextReviewerDest" required placeholder="Checking device environment...">
+                <small id="destinationHint" style="color: #718096; display: block; margin-top: 4px;"></small>
+            </div>
+        </div>
+ 
+        <div id="supervisorSections">
+            <div class="supervisor-card" id="card_sup1">
+                <label style="color:var(--primary-color);">1st Level Supervisor Sign-off</label>
+                <div class="form-group" style="margin-top:8px;">
+                    <input type="text" id="sup1Name" placeholder="Enter Your Name">
+                </div>
+                <div class="radio-group">
+                    <label><input type="radio" name="sup1Rec" value="Recommend"> Recommend</label>
+                    <label><input type="radio" name="sup1Rec" value="Disapprove"> Disapprove</label>
+                </div>
+            </div>
+ 
+            <div class="supervisor-card" id="card_sup2">
+                <label style="color:var(--primary-color);">2nd Level Supervisor Sign-off</label>
+                <div class="form-group" style="margin-top:8px;">
+                    <input type="text" id="sup2Name" placeholder="Enter Your Name">
+                </div>
+                <div class="radio-group">
+                    <label><input type="radio" name="sup2Rec" value="Recommend"> Recommend</label>
+                    <label><input type="radio" name="sup2Rec" value="Disapprove"> Disapprove</label>
+                </div>
+            </div>
+ 
+            <div class="supervisor-card" id="card_sup3">
+                <label style="color:var(--primary-color);">3rd Level Supervisor Sign-off</label>
+                <div class="form-group" style="margin-top:8px;">
+                    <input type="text" id="sup3Name" placeholder="Enter Your Name">
+                </div>
+                <div class="radio-group">
+                    <label><input type="radio" name="sup3Rec" value="Recommend"> Recommend</label>
+                    <label><input type="radio" name="sup3Rec" value="Disapprove"> Disapprove</label>
+                </div>
+            </div>
+ 
+            <div class="supervisor-card" id="card_sup4">
+                <label style="color:var(--primary-color);">4th Level Supervisor Sign-off</label>
+                <div class="form-group" style="margin-top:8px;">
+                    <input type="text" id="sup4Name" placeholder="Enter Your Name">
+                </div>
+                <div class="radio-group">
+                    <label><input type="radio" name="sup4Rec" value="Recommend"> Recommend</label>
+                    <label><input type="radio" name="sup4Rec" value="Disapprove"> Disapprove</label>
+                </div>
+            </div>
+        </div>
+ 
+        <div class="final-decision-card" id="card_final">
+            <h3 style="margin-top:0; border-bottom:none; padding-bottom:0;">Executive Final Determination</h3>
+            <div class="form-group" style="margin-top:10px;">
+                <label for="finalApproverName">Executive Approver Name</label>
+                <input type="text" id="finalApproverName" placeholder="Enter Full Corporate Name">
+            </div>
+            <div class="radio-group">
+                <label style="font-weight:bold; color:#2f855a;"><input type="radio" name="finalDecision" value="Approved"> APPROVED</label>
+                <label style="font-weight:bold; color:#c53030;"><input type="radio" name="finalDecision" value="Denied"> DENIED</label>
+            </div>
+        </div>
+ 
+        <button type="submit" class="submit-btn" id="submitBtn">Generate Next Progression Package</button>
+    </form>
+</div>
+ 
+<div class="success-container" id="successScreen">
+    <div class="verification-badge" id="successBadge">✓</div>
+    <div class="success-title">Progression Package Ready</div>
+    <p id="successDescription">Your action link has been successfully compiled. Select a routing method below:</p>
+   
+    <div class="receipt-details">
+        <div class="receipt-row">
+            <span class="receipt-label">Employee:</span>
+            <span id="receiptEmp">None</span>
+        </div>
+        <div class="receipt-row">
+            <span class="receipt-label">Requested Window:</span>
+            <span id="receiptDates">None</span>
+        </div>
+        <div class="receipt-row">
+            <span class="receipt-label" id="receiptTargetLabel">Target Destination:</span>
+            <span id="receiptTarget">None</span>
+        </div>
+    </div>
+ 
+    <a id="primaryActionBtn" class="action-btn" href="#">Dispatch Action Package</a>
+   
+    <button id="copyBtn" class="action-btn action-btn-secondary" onclick="copyMessageText()">📋 Copy Text Package to Clipboard</button>
+   
+    <button class="action-btn action-btn-secondary" onclick="resetFormToStart();" style="margin-top:20px;">Start New Form</button>
+</div>
+ 
+<script>
+    // Security key hidden as a simple Base64 string ("MTM0" converts back to "134")
+    const ENCODED_PASSCODE = "MTM0";
+    let activePayload = ""; 
+    let isMobileDevice = false;
+ 
+    if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)) {
+        isMobileDevice = true;
+    }
+ 
+    const destInput = document.getElementById('nextReviewerDest');
+    const destLabel = document.getElementById('destinationLabel');
+    const destHint = document.getElementById('destinationHint');
+ 
+    if (isMobileDevice) {
+        destLabel.innerText = "Next Reviewer's 10-Digit Mobile Phone";
+        destInput.type = "tel";
+        destInput.placeholder = "5551234567";
+        destInput.pattern = "[0-9]{10}";
+        destHint.innerText = "Provide the mobile number. We will auto-launch your messages app with the tracking link.";
+    } else {
+        destLabel.innerText = "Next Reviewer's Email Address";
+        destInput.type = "email";
+        destInput.placeholder = "supervisor@domain.com"; // Fixed missing quotation marks
+        destHint.innerText = "Provide their email. We will auto-launch your desktop's email client (e.g., Outlook) with the tracking link.";
+    }
+ 
+    // URL parameter parsing
+    const urlParams = new URLSearchParams(window.location.search);
+    const currentRole = urlParams.get('role');
+    const passedEmpName = urlParams.get('empName');
+    const passedEmpId = urlParams.get('empId');
+    const passedStartDate = urlParams.get('startDate');
+    const passedEndDate = urlParams.get('endDate');
+ 
+    // Historic states
+    const sup1Name = urlParams.get('sup1Name');
+    const sup1Rec = urlParams.get('sup1Rec');
+    const sup2Name = urlParams.get('sup2Name');
+    const sup2Rec = urlParams.get('sup2Rec');
+    const sup3Name = urlParams.get('sup3Name');
+    const sup3Rec = urlParams.get('sup3Rec');
+    const sup4Name = urlParams.get('sup4Name');
+    const sup4Rec = urlParams.get('sup4Rec');
+ 
+    const formInterface = document.getElementById('formInterface');
+    const successScreen = document.getElementById('successScreen');
+    const employeeSection = document.getElementById('employeeSection');
+    const indicator = document.getElementById('roleIndicator');
+    const submitBtn = document.getElementById('submitBtn');
+    const fullForm = document.getElementById('timeOffForm');
+ 
+    // Pre-fill employee payload fields
+    if (passedEmpName) document.getElementById('employeeName').value = passedEmpName;
+    if (passedEmpId) document.getElementById('employeeId').value = passedEmpId;
+    if (passedStartDate) document.getElementById('startDate').value = passedStartDate;
+    if (passedEndDate) document.getElementById('endDate').value = passedEndDate;
+ 
+    // Display history block if data is present
+    if (sup1Name || sup2Name || sup3Name || sup4Name) {
+        const historyLog = document.getElementById('historyLog');
+        const historyDetails = document.getElementById('historyDetails');
+        historyLog.style.display = 'block';
+       
+        let logs = [];
+        if (sup1Name) logs.push(`• 1st Level (${sup1Name}): ${sup1Rec.toUpperCase()}`);
+        if (sup2Name) logs.push(`• 2nd Level (${sup2Name}): ${sup2Rec.toUpperCase()}`);
+        if (sup3Name) logs.push(`• 3rd Level (${sup3Name}): ${sup3Rec.toUpperCase()}`);
+        if (sup4Name) logs.push(`• 4th Level (${sup4Name}): ${sup4Rec.toUpperCase()}`);
+       
+        historyDetails.innerHTML = logs.join('<br>');
+    }
+ 
+    const nextRoleMap = {
+        'null': 'sup1',
+        'sup1': 'sup2',
+        'sup2': 'sup3',
+        'sup3': 'sup4',
+        'sup4': 'final'
+    };
+ 
+    // Passcode Verification Gate (Decoded Check)
+    if (['sup1', 'sup2', 'sup3', 'sup4', 'final'].includes(currentRole)) {
+        const userPasscode = prompt("Security Check:\nEnter the management numerical passcode to access your sign-off slot:");
+       
+        if (!userPasscode || btoa(userPasscode) !== ENCODED_PASSCODE) {
+            alert("Incorrect passcode. View Access Revoked.");
+            fullForm.innerHTML = "<p style='color: #9b2c2c; font-weight: bold; text-align: center; padding: 30px; background: #fed7d7; border-radius:8px;'>Access Denied: Invalid Security Key Provided.</p>";
+            indicator.innerText = "Security Authorization Failed";
+            indicator.style.background = "#fed7d7";
+            indicator.style.color = "#9b2c2c";
+            throw new Error("Execution terminated due to incorrect credential parameters.");
+        }
+ 
+        employeeSection.style.pointerEvents = "none";
+        employeeSection.style.opacity = "0.7";
+       
+        if (currentRole === 'final') {
+            document.getElementById('card_final').classList.add('active-final');
+            indicator.innerText = "Current Role: Executive Determination";
+            submitBtn.innerText = "Build Final Determination Package";
+            document.getElementById('finalApproverName').setAttribute('required', 'true');
+            document.querySelectorAll('input[name="finalDecision"]').forEach(el => el.setAttribute('required', 'true'));
+        } else {
+            const activeCard = document.getElementById(`card_${currentRole}`);
+            if (activeCard) {
+                activeCard.classList.add('active-role');
+                activeCard.querySelector('input[type="text"]').setAttribute('required', 'true');
+                activeCard.querySelectorAll(`input[name="${currentRole}Rec"]`).forEach(el => el.setAttribute('required', 'true'));
+               
+                const labels = { sup1: "1st Level", sup2: "2nd Level", sup3: "3rd Level", sup4: "4th Level" };
+                indicator.innerText = `Current Role: ${labels[currentRole]} Recommending Supervisor`;
+                submitBtn.innerText = `Build ${labels[currentRole]} Package Link`;
+            }
+        }
+    }
+ 
+    // Submit Handling
+    fullForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+ 
+        const employeeName = document.getElementById('employeeName').value;
+        const employeeId = document.getElementById('employeeId').value;
+        const startDate = document.getElementById('startDate').value;
+        const endDate = document.getElementById('endDate').value;
+       
+        let targetDest = "";
+        let subject = `Time-Off Authorization Action Required: ${employeeName}`;
+        let nextRole = currentRole ? nextRoleMap[currentRole] : nextRoleMap['null'];
+ 
+        const baseUrl = window.location.origin + window.location.pathname;
+ 
+        // Build continuous progression parameters loop including the date strings
+        let stateParams = `?role=${nextRole}&empName=${encodeURIComponent(employeeName)}&empId=${encodeURIComponent(employeeId)}&startDate=${encodeURIComponent(startDate)}&endDate=${encodeURIComponent(endDate)}`;
+       
+        if (sup1Name) stateParams += `&sup1Name=${encodeURIComponent(sup1Name)}&sup1Rec=${encodeURIComponent(sup1Rec)}`;
+        if (sup2Name) stateParams += `&sup2Name=${encodeURIComponent(sup2Name)}&sup2Rec=${encodeURIComponent(sup2Rec)}`;
+        if (sup3Name) stateParams += `&sup3Name=${encodeURIComponent(sup3Name)}&sup3Rec=${encodeURIComponent(sup3Rec)}`;
+        if (sup4Name) stateParams += `&sup4Name=${encodeURIComponent(sup4Name)}&sup4Rec=${encodeURIComponent(sup4Rec)}`;
+ 
+        if (!currentRole) {
+            targetDest = document.getElementById('nextReviewerDest').value.trim();
+            activePayload = `Time-off request from ${employeeName} for ${startDate} to ${endDate}. Review/Authorize here: ${baseUrl}${stateParams}`;
+        } else if (currentRole === 'final') {
+            const finalName = document.getElementById('finalApproverName').value;
+            const finalDecision = document.querySelector('input[name="finalDecision"]:checked').value;
+           
+            const promptMsg = isMobileDevice ? "Enter the Employee's 10-digit mobile number:" : "Enter the Employee's email address:";
+            targetDest = prompt(promptMsg);
+           
+            subject = `Time-Off Request Decision: ${finalDecision.toUpperCase()}`;
+            activePayload = `Your time-off request for ${startDate} to ${endDate} was reviewed by Executive Approver ${finalName} and is: ${finalDecision.toUpperCase()}.`;
+        } else {
+            const supervisorName = document.getElementById(`${currentRole}Name`).value;
+            const choice = document.querySelector(`input[name="${currentRole}Rec"]:checked').value;
+           
+            stateParams += `&${currentRole}Name=${encodeURIComponent(supervisorName)}&${currentRole}Rec=${encodeURIComponent(choice)}`;
+           
+            const promptMsg = isMobileDevice ? "Enter the 10-digit mobile number of the next supervisor:" : "Enter the email address of the next supervisor:";
+            targetDest = prompt(promptMsg);
+           
+            activePayload = `${supervisorName} marked request as '${choice.toUpperCase()}'. Review dates ${startDate} to ${endDate} here: ${baseUrl}${stateParams}`;
+        }
+ 
+        if (!targetDest) {
+            alert("Process Aborted: A valid destination value is required.");
+            return;
+        }
+ 
+        const primaryAction = document.getElementById('primaryActionBtn');
+        const targetLabel = document.getElementById('receiptTargetLabel');
+        const copyBtn = document.getElementById('copyBtn');
+ 
+        if (isMobileDevice) {
+            // SMS PROTOCOL DISPATCH
+            const cleanedPhone = targetDest.replace(/\D/g,'');
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+            const delimiter = isIOS ? '&' : '?';
+           
+            primaryAction.href = `sms:${cleanedPhone}${delimiter}body=${encodeURIComponent(activePayload)}`;
+            primaryAction.innerText = "💬 Launch Text Messages App";
+            targetLabel.innerText = "Supervisor Mobile:";
+            document.getElementById('receiptTarget').innerText = `(${cleanedPhone.slice(0,3)}) ${cleanedPhone.slice(3,6)}-${cleanedPhone.slice(6)}`;
+            copyBtn.innerText = "📋 Copy Text Message to Clipboard";
+        } else {
+            // EMAIL PROTOCOL DISPATCH
+            primaryAction.href = `mailto:${targetDest}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(activePayload)}`;
+            primaryAction.innerText = "✉️ Launch Mail Client (Outlook)";
+            targetLabel.innerText = "Supervisor Email:";
+            document.getElementById('receiptTarget').innerText = targetDest;
+            copyBtn.innerText = "📋 Copy Email Body to Clipboard";
+        }
+ 
+        document.getElementById('receiptEmp').innerText = `${employeeName} (ID: ${employeeId})`;
+        document.getElementById('receiptDates').innerText = `${startDate} to ${endDate}`;
+ 
+        // Shift view screens
+        formInterface.style.display = 'none';
+        successScreen.style.display = 'block';
+    });
+ 
+    // Clipboard copy execution block
+    function copyMessageText() {
+        const copyBtn = document.getElementById('copyBtn');
+        const defaultText = copyBtn.innerText;
+       
+        navigator.clipboard.writeText(activePayload).then(() => {
+            copyBtn.innerText = "✓ Copied! Ready to Paste.";
+            copyBtn.style.backgroundColor = "#c6f6d5";
+            copyBtn.style.color = "#22543d";
+            setTimeout(() => {
+                copyBtn.innerText = defaultText;
+                copyBtn.style.backgroundColor = "";
+                copyBtn.style.color = "";
+            }, 3000);
+        }).catch(err => {
+            console.error("Clipboard blocked: ", err);
+            alert("Copying blocked by local system restrictions. Please select the output text manually.");
+        });
+    }
+ 
+    function resetFormToStart() {
+        window.location.href = window.location.origin + window.location.pathname;
+    }
+</script>
+</body>
+</html>
